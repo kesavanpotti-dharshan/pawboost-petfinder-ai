@@ -77,13 +77,16 @@ uv run jupyter lab notebooks/
 
 macOS: LightGBM needs OpenMP, so run `brew install libomp` first.
 
+**Photo model on a free GPU:** `notebooks/03_photo_model.ipynb` is built to run on Kaggle. Create a notebook in the competition, turn on *GPU T4* and *Internet* in the settings panel, upload the notebook (File → Import Notebook) and run all. It clones this repo for its helper code, and the exported `pawpularity.onnx` appears under *Output*.
+
 No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny synthetic copy with the same schema; point notebooks at it with `PAWBOOST_DATA_DIR=/tmp/fake-data`.
 
 ## Roadmap
 
 - [x] Environment, data download, repo structure
 - [x] Weeks 1-2: data exploration and baselines (`01_data_exploration`)
-- [ ] Weeks 3-5: adoption model with text features, photo model, ONNX export
+- [x] Adoption model with tuned cut-offs, sentiment, metadata and text features (`02_adoption_model`)
+- [ ] Weeks 3-5: photo model and ONNX export (`03_photo_model`), photo score as an adoption feature
 - [ ] Weeks 6-8: web app, sponsor cards, simulated checkout, bot and abuse filtering
 - [ ] Week 9: cost model (hosting + inference per 1,000 users vs funds raised), testing
 - [ ] Week 10: demo video and Kaggle writeup
