@@ -49,7 +49,7 @@ def load_image(path, image_size: int) -> np.ndarray:
     from PIL import Image
 
     with Image.open(path) as img:
-        return np.asarray(img.convert("RGB").resize((image_size, image_size), Image.BILINEAR))
+        return np.array(img.convert("RGB").resize((image_size, image_size), Image.BILINEAR))  # writable copy
 
 
 class _PhotoDataset:
