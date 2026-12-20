@@ -40,10 +40,12 @@ Cross-validated scores (5 folds; adoption models grouped by rescuer so no rescue
 
 | Task | Model | Metric | Score |
 |---|---|---|---|
-| Adoption speed | Majority class | QWK ↑ | _run notebook 01_ |
-| Adoption speed | LightGBM, tabular | QWK ↑ | _run notebook 01_ |
-| Pawpularity | Predict the mean | RMSE ↓ | _run notebook 01_ |
-| Pawpularity | Ridge on photo flags | RMSE ↓ | _run notebook 01_ |
+| Adoption speed | Majority class | QWK ↑ | 0.000 |
+| Adoption speed | LightGBM, tabular, rounded | QWK ↑ | 0.282 |
+| Pawpularity | Predict the mean | RMSE ↓ | 20.592 |
+| Pawpularity | Ridge on photo flags | RMSE ↓ | 20.595 |
+
+**What this tells us:** tabular listing features carry real signal for adoption speed (QWK 0.28 vs 0 on rescuers the model has never seen). The 12 hand-labelled photo flags carry none for Pawpularity (Ridge is no better than predicting the mean), so photo advice has to come from a real image model.
 
 ## Repository layout
 
@@ -77,7 +79,7 @@ No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny 
 ## Roadmap
 
 - [x] Environment, data download, repo structure
-- [ ] Weeks 1-2: data exploration and baselines (`01_data_exploration`)
+- [x] Weeks 1-2: data exploration and baselines (`01_data_exploration`)
 - [ ] Weeks 3-5: adoption model with text features, photo model, ONNX export
 - [ ] Weeks 6-8: web app, sponsor cards, simulated checkout, bot and abuse filtering
 - [ ] Week 9: cost model (hosting + inference per 1,000 users vs funds raised), testing
