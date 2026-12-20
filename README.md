@@ -94,7 +94,7 @@ No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny 
 - [x] Weeks 1-2: data exploration and baselines (`01_data_exploration`)
 - [x] Adoption model with tuned cut-offs, sentiment, metadata and text features (`02_adoption_model`)
 - [x] Photo model and ONNX export (`03_photo_model`)
-- [ ] Photo score as an adoption feature
+- [ ] Photo score as an adoption feature (`04_photo_score_adoption`, runs on a Mac CPU; results pending)
 - [ ] Weeks 6-8: web app, sponsor cards, simulated checkout, bot and abuse filtering
 - [ ] Week 9: cost model (hosting + inference per 1,000 users vs funds raised), testing
 - [ ] Week 10: demo video and Kaggle writeup

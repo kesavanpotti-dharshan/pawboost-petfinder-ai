@@ -99,6 +99,12 @@ def write_synthetic(root: Path, n: int = 300, seed: int = 0) -> Path:
         from PIL import Image
         for i in flags["Id"]:
             Image.fromarray(rng.integers(0, 255, (64, 80, 3), dtype=np.uint8)).save(paw / "train" / f"{i}.jpg")
+        train = pd.read_csv(adopt / "train" / "train.csv")
+        img_dir = adopt / "train_images"
+        img_dir.mkdir(exist_ok=True)
+        for pid, photos in zip(train["PetID"], train["PhotoAmt"].astype(int)):
+            for k in range(1, min(photos, 3) + 1):
+                Image.fromarray(rng.integers(0, 255, (48, 64, 3), dtype=np.uint8)).save(img_dir / f"{pid}-{k}.jpg")
     except ImportError:
         pass
     return root
