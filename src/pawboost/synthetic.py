@@ -47,6 +47,32 @@ def _adoption(n: int, rng: np.random.Generator, with_target: bool) -> pd.DataFra
     return df
 
 
+def _write_json_metadata(adopt: Path, train: pd.DataFrame, rng: np.random.Generator) -> None:
+    """Sentiment and Vision JSON for most pets, in the same shape Google's APIs return."""
+    import json
+
+    sent_dir, meta_dir = adopt / "train_sentiment", adopt / "train_metadata"
+    sent_dir.mkdir(exist_ok=True)
+    meta_dir.mkdir(exist_ok=True)
+    for pid, photos in zip(train["PetID"], train["PhotoAmt"].astype(int)):
+        if rng.random() < 0.9:
+            sents = [{"sentiment": {"score": float(rng.uniform(-1, 1)), "magnitude": float(rng.uniform(0, 1))}}
+                     for _ in range(rng.integers(1, 5))]
+            doc = {"documentSentiment": {"score": float(rng.uniform(-1, 1)), "magnitude": float(rng.uniform(0, 4))},
+                   "sentences": sents, "language": "en"}
+            (sent_dir / f"{pid}.json").write_text(json.dumps(doc))
+        for n in range(1, min(photos, 3) + 1):
+            doc = {
+                "labelAnnotations": [{"description": d, "score": float(rng.uniform(0.5, 1))}
+                                     for d in ("dog", "mammal", "snout")[: rng.integers(1, 4)]],
+                "cropHintsAnnotation": {"cropHints": [{"confidence": float(rng.uniform(0.3, 1)),
+                                                       "importanceFraction": float(rng.uniform(0.5, 1))}]},
+                "imagePropertiesAnnotation": {"dominantColors": {"colors": [
+                    {"pixelFraction": float(rng.uniform(0, 0.5))} for _ in range(3)]}},
+            }
+            (meta_dir / f"{pid}-{n}.json").write_text(json.dumps(doc))
+
+
 def write_synthetic(root: Path, n: int = 300, seed: int = 0) -> Path:
     """Create ``root`` with both dataset folders and return it."""
     rng = np.random.default_rng(seed)
@@ -55,6 +81,7 @@ def write_synthetic(root: Path, n: int = 300, seed: int = 0) -> Path:
     (adopt / "test").mkdir(parents=True, exist_ok=True)
     _adoption(n, rng, True).to_csv(adopt / "train" / "train.csv", index=False)
     _adoption(n // 3, rng, False).to_csv(adopt / "test" / "test.csv", index=False)
+    _write_json_metadata(adopt, pd.read_csv(adopt / "train" / "train.csv"), rng)
     pd.DataFrame({"BreedID": range(10), "Type": 1, "BreedName": [f"Breed{i}" for i in range(10)]}
                  ).to_csv(adopt / "breed_labels.csv", index=False)
     pd.DataFrame({"ColorID": range(1, 8), "ColorName": [f"Color{i}" for i in range(1, 8)]}

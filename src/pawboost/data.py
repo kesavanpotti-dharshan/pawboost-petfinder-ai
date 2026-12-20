@@ -84,3 +84,14 @@ def load_pawpularity(split: str = "train", base: Path | None = None) -> pd.DataF
     image_dir = root / split
     df["image_path"] = [str(image_dir / f"{i}.jpg") for i in df["Id"]]
     return df
+
+
+def adoption_json_dirs(split: str = "train", base: Path | None = None) -> tuple[Path, Path]:
+    """Folders holding the sentiment and image-metadata JSON files for a split."""
+    root = adoption_dir(base)
+
+    def find_dir(name: str) -> Path:
+        hits = sorted((p for p in root.rglob(name) if p.is_dir()), key=lambda p: len(p.parts))
+        return hits[0] if hits else root / name
+
+    return find_dir(f"{split}_sentiment"), find_dir(f"{split}_metadata")
