@@ -1,0 +1,13 @@
+{
+  "model": "pawpularity.onnx",
+  "backbone": "efficientnet_b0",
+  "image_size": 224,
+  "input": "pixels: float32 [batch, 3, size, size], RGB 0-255, photo resized to a square (no crop)",
+  "output": "score: float32 [batch], Pawpularity 1-100",
+  "cv_rmse": 18.557,
+  "baseline_rmse": 20.591,
+  "ridge_alpha": 10000.0,
+  "max_abs_diff": 2.288818359375e-05,
+  "onnx_ms_per_image_cpu": 14.5,
+  "size_mb": 16.0
+}
