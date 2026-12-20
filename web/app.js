@@ -18,6 +18,7 @@ const status = (msg, isError = false) => {
 };
 
 let session = null;
+let lastResult = null;
 let imageSize = 224;
 
 async function fetchFirst(urls) {
@@ -233,6 +234,7 @@ async function handleFile(file) {
     $("picker").hidden = true;
     $("result").hidden = false;
     status(`Scored ${variants.length + 1} versions in ${Math.round(ms)} ms on your device.`);
+    lastResult = { img, score: base, blurry: !checks[1].ok };
     window.__pawboost = { sharpness: checks[1].sharpness, score: base, variants: variants.map(({ name, score, delta }) => ({ name, score, delta })), ms };
   } catch (err) {
     status(err.message || String(err), true);
@@ -244,6 +246,21 @@ const drop = $("drop");
 ["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
 drop.addEventListener("drop", (e) => handleFile(e.dataTransfer.files[0]));
+// Hand the checked photo to the sponsor page (kept in this browser tab only).
+$("make-card").addEventListener("click", () => {
+  if (!lastResult) return;
+  const { img, score, blurry } = lastResult;
+  const scale = Math.min(1, 640 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = canvas(Math.round(img.naturalWidth * scale), Math.round(img.naturalHeight * scale));
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  try {
+    sessionStorage.setItem("pawboost:draft-photo", JSON.stringify({
+      photo: c.toDataURL("image/jpeg", 0.85), score: Math.round(score), blurry,
+    }));
+  } catch { /* storage full: the sponsor page will ask for the photo again */ }
+  location.href = "sponsor.html#new";
+});
+
 $("again").addEventListener("click", () => {
   $("result").hidden = true;
   $("picker").hidden = false;

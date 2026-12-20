@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PawBoost · Sponsor a pet</title>
+  <meta name="description" content="Sponsor cards for rescue pets: a rescuer lists what a pet needs and supporters chip in. Demo with simulated checkout.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">🐾 PawBoost</a>
+      <nav><a href="./">Photo checker</a><a href="sponsor.html" aria-current="page">Sponsor a pet</a><a href="https://github.com/kesavanpotti-dharshan/pawboost-petfinder-ai">How it works</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Sponsor a rescue pet</h1>
+      <p>Each card shows what one pet needs before adoption: vaccines, a vet check, food. Supporters chip in toward a clear goal, and a better photo (checked with the <a href="./">photo checker</a>) helps each card get noticed.</p>
+      <p class="demo-banner" role="note"><strong>Demo:</strong> checkout is simulated. No money is taken and no payment details are asked for. Cards you create are saved only in this browser.</p>
+    </section>
+
+    <section aria-labelledby="gallery-title">
+      <h2 id="gallery-title">Pets looking for sponsors</h2>
+      <div class="gallery" id="gallery"></div>
+    </section>
+
+    <section id="new" aria-labelledby="new-title">
+      <h2 id="new-title">Create a sponsor card</h2>
+      <p class="muted">For rescuers. Fill in the pet's details and needs; the card appears in the gallery above.</p>
+      <div class="form-grid">
+        <form class="card-form" id="card-form" novalidate>
+          <label>Photo
+            <input type="file" id="photo" accept="image/*">
+            <span class="hint" id="photo-hint">Tip: check it with the photo checker first.</span>
+          </label>
+          <div class="row">
+            <label>Name<input type="text" id="name" maxlength="30" required placeholder="e.g. Mochi"></label>
+            <label>Species
+              <select id="species"><option value="dog">Dog</option><option value="cat">Cat</option></select>
+            </label>
+          </div>
+          <label>Age
+            <select id="age">
+              <option>Under 6 months</option><option>6–12 months</option><option>1–3 years</option><option>Over 3 years</option>
+            </select>
+          </label>
+          <label>Short story <span class="hint">(up to 200 characters)</span>
+            <textarea id="story" maxlength="200" placeholder="Found near a market, gentle with kids, loves belly rubs."></textarea>
+          </label>
+          <fieldset id="needs">
+            <legend>What does the pet need? <span class="hint">(example costs)</span></legend>
+          </fieldset>
+          <p class="error-text" id="form-error" role="alert"></p>
+          <button class="again" type="submit">Add card to the gallery</button>
+        </form>
+        <div>
+          <p class="label">Preview</p>
+          <div id="preview"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="checkout" aria-labelledby="checkout-title">
+    <form class="modal" method="dialog" id="checkout-form" novalidate>
+      <button class="close" value="cancel" aria-label="Close" formnovalidate>×</button>
+      <h2 id="checkout-title">Sponsor</h2>
+      <p class="demo-banner">Demo checkout. No money is taken.</p>
+      <div>
+        <p class="label">Amount</p>
+        <div class="amounts" id="amounts"></div>
+      </div>
+      <label>Or another amount (RM 1–500)
+        <input type="number" id="custom" min="1" max="500" step="1" inputmode="numeric">
+      </label>
+      <p class="error-text" id="checkout-error" role="alert"></p>
+      <button class="again" id="confirm" value="confirm" type="submit">Complete demo sponsorship</button>
+    </form>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built for the Kaggle <a href="https://www.kaggle.com/competitions/petfinder-ai-fur-good">PetFinder.my AI Fur Good</a> hackathon. Open source under the MIT license. Demo pets and costs are illustrative.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="sponsor.js"></script>
+</body>
+</html>
