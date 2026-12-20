@@ -97,7 +97,7 @@ def write_synthetic(root: Path, n: int = 300, seed: int = 0) -> Path:
     flags.to_csv(paw / "train.csv", index=False)
     try:
         from PIL import Image
-        for i in flags["Id"].head(12):
+        for i in flags["Id"]:
             Image.fromarray(rng.integers(0, 255, (64, 80, 3), dtype=np.uint8)).save(paw / "train" / f"{i}.jpg")
     except ImportError:
         pass

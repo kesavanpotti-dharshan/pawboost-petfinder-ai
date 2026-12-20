@@ -230,3 +230,4 @@ models/*
 *.ckpt
 *.pt
 *.pth
+!models/pawpularity_meta.json
