@@ -44,7 +44,8 @@ Cross-validated scores (5 folds; adoption models grouped by rescuer so no rescue
 | Adoption speed | LightGBM, tabular, rounded | QWK ↑ | 0.282 |
 | Adoption speed | + tuned class cut-offs (cross-fitted) | QWK ↑ | 0.380 |
 | Adoption speed | + Google sentiment and photo metadata | QWK ↑ | 0.388 |
-| Adoption speed | + description text (TF-IDF + SVD) | QWK ↑ | **0.392** |
+| Adoption speed | + description text (TF-IDF + SVD) | QWK ↑ | 0.392 |
+| Adoption speed | + photo scores from our Pawpularity model | QWK ↑ | **0.413** |
 | Pawpularity | Predict the mean | RMSE ↓ | 20.592 |
 | Pawpularity | Ridge on photo flags | RMSE ↓ | 20.595 |
 | Pawpularity | Frozen MobileNetV3-L embeddings + Ridge (17 MB) | RMSE ↓ | 18.655 |
@@ -56,6 +57,8 @@ Cross-validated scores (5 folds; adoption models grouped by rescuer so no rescue
 **What this tells us:** tabular listing features carry real signal for adoption speed (QWK 0.28 vs 0 on rescuers the model has never seen), and tuning the class cut-offs is the single biggest gain (+0.10). Sentiment, photo metadata and text add a smaller +0.01 together (see `02_adoption_model`). The 12 hand-labelled photo flags carry none for Pawpularity (Ridge is no better than predicting the mean), so photo advice has to come from a real image model.
 
 Frozen pretrained image models fix that (see `03_photo_model`): every backbone beats the mean by 1.9 to 2.8 RMSE. CLIP scores best (17.82) but is 343 MB, too big to download in a browser. EfficientNet-B0 is the best model under the 25 MB browser budget (18.56, about 73% of CLIP's gain at under 5% of its size), so it is exported to ONNX as `models/pawpularity.onnx` and runs on the visitor's device at zero server cost.
+
+Feeding that photo score back into the adoption model (see `04_photo_score_adoption`) lifts QWK from 0.392 to **0.413** (+0.021), more than sentiment, Google photo metadata and text added together, and it beats the previous model in **all 5 rescuer-grouped folds** (+0.005 to +0.031). Listings whose first photo scores higher are adopted faster (Spearman ρ = −0.21 between first-photo score and adoption-speed class). In a what-if, raising a weaker first photo to the 75th-percentile score moves the predicted speed class faster for 41% of those listings; that is a model estimate, not a causal effect, because rescuers who take better photos may also do other things that speed up adoption.
 
 ## Repository layout
 
@@ -94,7 +97,7 @@ No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny 
 - [x] Weeks 1-2: data exploration and baselines (`01_data_exploration`)
 - [x] Adoption model with tuned cut-offs, sentiment, metadata and text features (`02_adoption_model`)
 - [x] Photo model and ONNX export (`03_photo_model`)
-- [ ] Photo score as an adoption feature (`04_photo_score_adoption`, runs on a Mac CPU; results pending)
+- [x] Photo score as an adoption feature (`04_photo_score_adoption`)
 - [ ] Weeks 6-8: web app, sponsor cards, simulated checkout, bot and abuse filtering
 - [ ] Week 9: cost model (hosting + inference per 1,000 users vs funds raised), testing
 - [ ] Week 10: demo video and Kaggle writeup
