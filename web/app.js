@@ -6,6 +6,8 @@ ort.env.wasm.wasmPaths = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/di
 
 // From notebook 04 on the real adoption data: the 75th percentile of listings' first-photo scores.
 const TOP_QUARTER = 44.1;
+// Roughly the top 5% of first-photo scores in the notebook 04 histogram.
+const STANDOUT = 60;
 // An edit must beat the original by more than this to count as an improvement (model noise).
 const MIN_GAIN = 1.0;
 
@@ -104,13 +106,19 @@ function makeVariants(img) {
 }
 
 // Simple pixel checks, shown as quick tips (not part of the model).
+// Measured at up to 512 px on the long side, keeping the aspect ratio: stretching to a fixed
+// square hid blur in the first version (a mildly blurred photo still passed).
+const BLUR_THRESHOLD = 120; // Laplacian variance: sharp test photos 260-360, mild blur about 40
+
 function quickChecks(img) {
-  const side = 256;
-  const c = canvas(side, side);
+  const scale = Math.min(1, 512 / Math.max(img.naturalWidth, img.naturalHeight));
+  const w = Math.max(3, Math.round(img.naturalWidth * scale));
+  const h = Math.max(3, Math.round(img.naturalHeight * scale));
+  const c = canvas(w, h);
   const ctx = c.getContext("2d", { willReadFrequently: true });
-  ctx.drawImage(img, 0, 0, side, side);
-  const { data } = ctx.getImageData(0, 0, side, side);
-  const lum = new Float32Array(side * side);
+  ctx.drawImage(img, 0, 0, w, h);
+  const { data } = ctx.getImageData(0, 0, w, h);
+  const lum = new Float32Array(w * h);
   let sum = 0;
   for (let i = 0; i < lum.length; i++) {
     lum[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
@@ -119,10 +127,10 @@ function quickChecks(img) {
   const mean = sum / lum.length;
   // Sharpness: variance of the Laplacian (low = blurry).
   let lsum = 0, lsq = 0, n = 0;
-  for (let y = 1; y < side - 1; y++) {
-    for (let x = 1; x < side - 1; x++) {
-      const i = y * side + x;
-      const lap = 4 * lum[i] - lum[i - 1] - lum[i + 1] - lum[i - side] - lum[i + side];
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const i = y * w + x;
+      const lap = 4 * lum[i] - lum[i - 1] - lum[i + 1] - lum[i - w] - lum[i + w];
       lsum += lap; lsq += lap * lap; n++;
     }
   }
@@ -134,24 +142,29 @@ function quickChecks(img) {
       : mean > 200
         ? { ok: false, text: "The photo looks very bright or washed out. Try softer light." }
         : { ok: true, text: "Brightness looks fine." },
-    sharp < 60
-      ? { ok: false, text: "The photo may be blurry. Hold the phone steady and tap to focus on the eyes." }
+    sharp < BLUR_THRESHOLD
+      ? { ok: false, text: "The photo looks blurry. Hold the phone steady and tap the screen on your pet's eyes to focus." }
       : { ok: true, text: "The photo looks sharp." },
     short < 400
       ? { ok: false, text: `The photo is small (${img.naturalWidth}×${img.naturalHeight}). Use the original from your phone.` }
       : { ok: true, text: `Resolution is good (${img.naturalWidth}×${img.naturalHeight}).` },
-  ];
+  ].map((c, i) => (i === 1 ? { ...c, sharpness: Math.round(sharp) } : c));
 }
 
 // ---- UI ------------------------------------------------------------------
 
 function render(score, variants, checks) {
+  const blurry = checks.some((c) => c.sharpness !== undefined && !c.ok);
   $("score").textContent = score.toFixed(0);
   $("bar").style.width = `${Math.max(2, Math.min(100, score))}%`;
   $("mark").style.left = `${TOP_QUARTER}%`;
   $("mark").title = `Top 25% of listings starts at ${TOP_QUARTER}`;
-  $("verdict").textContent = score >= TOP_QUARTER
-    ? "Stronger than about 3 in 4 PetFinder listings' first photos. Great thumbnail."
+  $("verdict").textContent = blurry
+    ? "This photo is blurry, so retake it before using it. The appeal model judges composition and subject, not focus, so a blurry photo can still score high."
+    : score >= STANDOUT
+    ? "Excellent. Well above most PetFinder listings' first photos."
+    : score >= TOP_QUARTER
+    ? "Good. Stronger than about 3 in 4 PetFinder listings' first photos."
     : `Below the top-quarter level of PetFinder listings (${TOP_QUARTER.toFixed(0)}). About ${Math.ceil(TOP_QUARTER - score)} more points would get there.`;
 
   const list = $("variants");
@@ -215,11 +228,12 @@ async function handleFile(file) {
     const [base, ...others] = await scoreMany([img, ...variants.map((v) => v.source)]);
     const ms = performance.now() - t0;
     variants.forEach((v, i) => { v.score = others[i]; v.delta = others[i] - base; });
-    render(base, variants, quickChecks(img));
+    const checks = quickChecks(img);
+    render(base, variants, checks);
     $("picker").hidden = true;
     $("result").hidden = false;
     status(`Scored ${variants.length + 1} versions in ${Math.round(ms)} ms on your device.`);
-    window.__pawboost = { score: base, variants: variants.map(({ name, score, delta }) => ({ name, score, delta })), ms };
+    window.__pawboost = { sharpness: checks[1].sharpness, score: base, variants: variants.map(({ name, score, delta }) => ({ name, score, delta })), ms };
   } catch (err) {
     status(err.message || String(err), true);
   }
