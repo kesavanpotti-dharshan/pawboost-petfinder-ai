@@ -47,8 +47,15 @@ Cross-validated scores (5 folds; adoption models grouped by rescuer so no rescue
 | Adoption speed | + description text (TF-IDF + SVD) | QWK ↑ | **0.392** |
 | Pawpularity | Predict the mean | RMSE ↓ | 20.592 |
 | Pawpularity | Ridge on photo flags | RMSE ↓ | 20.595 |
+| Pawpularity | Frozen MobileNetV3-L embeddings + Ridge (17 MB) | RMSE ↓ | 18.655 |
+| Pawpularity | Frozen EfficientNet-B0 embeddings + Ridge (16 MB, **shipped to browser**) | RMSE ↓ | 18.557 |
+| Pawpularity | Frozen ConvNeXt-Nano embeddings + Ridge (60 MB) | RMSE ↓ | 18.369 |
+| Pawpularity | Frozen ConvNeXt-Tiny embeddings + Ridge (111 MB) | RMSE ↓ | 18.221 |
+| Pawpularity | Frozen CLIP ViT-B/16 embeddings + Ridge (343 MB) | RMSE ↓ | **17.819** |
 
 **What this tells us:** tabular listing features carry real signal for adoption speed (QWK 0.28 vs 0 on rescuers the model has never seen), and tuning the class cut-offs is the single biggest gain (+0.10). Sentiment, photo metadata and text add a smaller +0.01 together (see `02_adoption_model`). The 12 hand-labelled photo flags carry none for Pawpularity (Ridge is no better than predicting the mean), so photo advice has to come from a real image model.
+
+Frozen pretrained image models fix that (see `03_photo_model`): every backbone beats the mean by 1.9 to 2.8 RMSE. CLIP scores best (17.82) but is 343 MB, too big to download in a browser. EfficientNet-B0 is the best model under the 25 MB browser budget (18.56, about 73% of CLIP's gain at under 5% of its size), so it is exported to ONNX as `models/pawpularity.onnx` and runs on the visitor's device at zero server cost.
 
 ## Repository layout
 
@@ -86,7 +93,8 @@ No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny 
 - [x] Environment, data download, repo structure
 - [x] Weeks 1-2: data exploration and baselines (`01_data_exploration`)
 - [x] Adoption model with tuned cut-offs, sentiment, metadata and text features (`02_adoption_model`)
-- [ ] Weeks 3-5: photo model and ONNX export (`03_photo_model`), photo score as an adoption feature
+- [x] Photo model and ONNX export (`03_photo_model`)
+- [ ] Photo score as an adoption feature
 - [ ] Weeks 6-8: web app, sponsor cards, simulated checkout, bot and abuse filtering
 - [ ] Week 9: cost model (hosting + inference per 1,000 users vs funds raised), testing
 - [ ] Week 10: demo video and Kaggle writeup
