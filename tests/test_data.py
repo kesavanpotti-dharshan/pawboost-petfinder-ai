@@ -29,3 +29,11 @@ def test_metrics():
     assert qwk([0, 1, 2, 3, 4], [0, 1, 2, 3, 4]) == 1.0
     assert rmse([1, 2, 3], [1, 2, 3]) == 0.0
     assert abs(rmse([0, 0], [3, 4]) - np.sqrt(12.5)) < 1e-9
+
+
+def test_kaggle_data_dir_finds_nested_mount(tmp_path):
+    from pawboost.data import ADOPTION_DIR, _kaggle_data_dir
+
+    (tmp_path / "competitions" / "petfinder-ai-fur-good" / ADOPTION_DIR).mkdir(parents=True)
+    assert _kaggle_data_dir(tmp_path) == tmp_path / "competitions" / "petfinder-ai-fur-good"
+    assert _kaggle_data_dir(tmp_path / "missing") is None

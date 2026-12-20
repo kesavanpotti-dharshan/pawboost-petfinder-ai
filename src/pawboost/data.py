@@ -3,7 +3,8 @@
 The Kaggle download unzips into ``data/`` with two folders:
 ``petfinder-adoption-prediction/`` and ``petfinder-pawpularity-score/``.
 Set ``PAWBOOST_DATA_DIR`` to point somewhere else (for example on Kaggle,
-``/kaggle/input/petfinder-ai-fur-good``).
+``/kaggle/input/petfinder-ai-fur-good``). On Kaggle the mount is found
+automatically, even when it sits under ``/kaggle/input/competitions/``.
 """
 
 from __future__ import annotations
@@ -34,10 +35,31 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[2]
 
 
+KAGGLE_INPUT = Path("/kaggle/input")
+
+
+def _kaggle_data_dir(root: Path = KAGGLE_INPUT) -> Path | None:
+    """Find the competition mount on Kaggle, wherever Kaggle put it.
+
+    Kaggle has mounted competition data at both ``/kaggle/input/<slug>`` and
+    ``/kaggle/input/competitions/<slug>``, so search for the dataset folder.
+    """
+    if not root.is_dir():
+        return None
+    for depth in ("*", "*/*", "*/*/*"):
+        hits = sorted(root.glob(f"{depth}/{ADOPTION_DIR}"))
+        if hits:
+            return hits[0].parent
+    return None
+
+
 def data_dir() -> Path:
     """Return the folder that holds both starter datasets."""
     env = os.environ.get("PAWBOOST_DATA_DIR")
-    path = Path(env).expanduser() if env else repo_root() / "data"
+    if env:
+        path = Path(env).expanduser()
+    else:
+        path = _kaggle_data_dir() or repo_root() / "data"
     if not path.is_dir():
         raise FileNotFoundError(
             f"Data folder not found: {path}. Download it with "
