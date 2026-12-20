@@ -108,6 +108,7 @@ No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny 
 - [x] Adoption model with tuned cut-offs, sentiment, metadata and text features (`02_adoption_model`)
 - [x] Photo model and ONNX export (`03_photo_model`)
 - [x] Photo score as an adoption feature (`04_photo_score_adoption`)
+- [x] One end-to-end Kaggle notebook for judges (`05_kaggle_end_to_end`): photo model, adoption ablation A to E, what-if and cost model
 - [x] Web app v1: in-browser photo checker on GitHub Pages (`web/`)
 - [x] Web app: sponsor cards with simulated checkout (`web/sponsor.html`)
 - [ ] Bot and abuse filtering beyond the demo rate limit
