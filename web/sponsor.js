@@ -9,13 +9,13 @@ const NEEDS = [
   { id: "deworm", label: "Deworming and flea care", cost: 30 },
 ];
 const DEMO_PETS = [
-  { id: "demo-1", demo: true, name: "Mochi", species: "cat", age: "6–12 months", emoji: "🐱",
+  { id: "demo-1", demo: true, name: "Mochi", species: "cat", age: "6–12 months", art: "img/cat.svg",
     story: "Shy at first, then the loudest purr in the shelter. Gets along with other cats.",
     needs: ["vaccines", "neuter"], raised: 120 },
-  { id: "demo-2", demo: true, name: "Bobo", species: "dog", age: "1–3 years", emoji: "🐶",
+  { id: "demo-2", demo: true, name: "Bobo", species: "dog", age: "1–3 years", art: "img/dog.svg",
     story: "Rescued from a construction site. Walks well on a lead and loves car rides.",
     needs: ["vet", "deworm", "food"], raised: 40 },
-  { id: "demo-3", demo: true, name: "Kiki", species: "dog", age: "Under 6 months", emoji: "🐕",
+  { id: "demo-3", demo: true, name: "Kiki", species: "dog", age: "Under 6 months", art: "img/puppy.svg",
     story: "One of a litter of five. Playful, curious and already learning to sit.",
     needs: ["vaccines", "deworm"], raised: 95 },
 ];
@@ -53,7 +53,8 @@ function cardNode(pet, { preview = false } = {}) {
   const raised = Math.min(raisedOf(pet), goal);
   const photo = el("div", { class: "photo" });
   if (pet.photo) photo.append(el("img", { src: pet.photo, alt: `Photo of ${pet.name || "the pet"}` }));
-  else photo.append(el("span", { class: "placeholder", "aria-hidden": "true", text: pet.emoji || "🐾" }));
+  else photo.append(el("img", { class: "art", src: pet.art || (pet.species === "cat" ? "img/cat.svg" : "img/dog.svg"),
+    alt: `Illustration standing in for ${pet.name || "the pet"}'s photo` }));
   if (Number.isFinite(pet.score)) photo.append(el("span", { class: "badge", text: `Photo appeal ${pet.score}/100` }));
   if (pet.demo) photo.append(el("span", { class: "tag", text: "Demo pet" }));
 
@@ -185,6 +186,21 @@ function setupForm() {
   renderPreview();
 }
 
+// A short shower of paw prints when a card reaches its goal. Skipped for people who prefer less motion.
+function celebrate() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = el("div", { class: "celebrate", "aria-hidden": "true" });
+  for (let i = 0; i < 24; i++) {
+    const paw = el("img", { src: "img/paw.svg", alt: "" });
+    paw.style.left = `${Math.random() * 100}%`;
+    paw.style.animationDelay = `${Math.random() * 0.8}s`;
+    paw.style.setProperty("--spin", `${Math.round(Math.random() * 360)}deg`);
+    layer.append(paw);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 3000);
+}
+
 // ---- simulated checkout ----------------------------------------------------
 
 let current = null;
@@ -229,12 +245,17 @@ $("checkout-form").addEventListener("submit", (e) => {
     $("checkout-error").textContent = problem;
     return;
   }
+  const wasFunded = raisedOf(current) >= goalOf(current);
   const pledges = load(PLEDGES, {});
   pledges[current.id] = (pledges[current.id] || 0) + amount;
   save(PLEDGES, pledges);
   save("pawboost:recent:v1", [...times, Date.now()]);
   renderGallery();
-  $("gallery-title").textContent = `Thank you! RM ${amount} pledged to ${current.name} (demo).`;
+  const nowFunded = !wasFunded && raisedOf(current) >= goalOf(current);
+  $("gallery-title").textContent = nowFunded
+    ? `${current.name} is fully funded! Thank you for helping (demo).`
+    : `Thank you! RM ${amount} pledged to ${current.name} (demo).`;
+  if (nowFunded) celebrate();
   setTimeout(() => { $("gallery-title").textContent = "Pets looking for sponsors"; }, 4000);
 });
 

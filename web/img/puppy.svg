@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Illustration of a puppy">
+  <ellipse cx="100" cy="160" rx="46" ry="30" fill="#f4ede3"/>
+  <ellipse cx="122" cy="156" rx="14" ry="10" fill="#8a5a3a"/>
+  <circle cx="100" cy="98" r="44" fill="#f4ede3"/>
+  <ellipse cx="78" cy="84" rx="18" ry="16" fill="#8a5a3a"/>
+  <path d="M58 66c-20 2-24 36-8 44 8 4 14-8 14-20z M142 66c20 2 24 36 8 44-8 4-14-8-14-20z" fill="#8a5a3a"/>
+  <ellipse cx="100" cy="118" rx="22" ry="17" fill="#fffaf3"/>
+  <circle cx="82" cy="90" r="7.5" fill="#2b2b2b"/><circle cx="118" cy="90" r="7.5" fill="#2b2b2b"/>
+  <circle cx="84.5" cy="87" r="2.6" fill="#fff"/><circle cx="120.5" cy="87" r="2.6" fill="#fff"/>
+  <ellipse cx="100" cy="109" rx="8" ry="5.5" fill="#2b2b2b"/>
+  <path d="M100 114q-7 7-12 2M100 114q7 7 12 2" stroke="#2b2b2b" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+  <ellipse cx="70" cy="104" rx="6" ry="3.5" fill="#f6b8a8"/><ellipse cx="130" cy="104" rx="6" ry="3.5" fill="#f6b8a8"/>
+</svg>

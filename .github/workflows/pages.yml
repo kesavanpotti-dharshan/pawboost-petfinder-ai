@@ -26,8 +26,9 @@ jobs:
       - uses: actions/checkout@v5
       - name: Assemble the static site
         run: |
-          mkdir -p _site/models
+          mkdir -p _site/models _site/img
           cp web/index.html web/app.js web/sponsor.html web/sponsor.js web/style.css _site/
+          cp web/img/*.svg _site/img/
           cp models/pawpularity.onnx models/pawpularity_meta.json _site/models/
           ls -la _site _site/models
       - uses: actions/configure-pages@v5
