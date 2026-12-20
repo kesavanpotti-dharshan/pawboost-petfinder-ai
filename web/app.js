@@ -154,11 +154,14 @@ function quickChecks(img) {
 // ---- UI ------------------------------------------------------------------
 
 function render(score, variants, checks) {
+  const blurry = checks.some((c) => c.sharpness !== undefined && !c.ok);
   $("score").textContent = score.toFixed(0);
   $("bar").style.width = `${Math.max(2, Math.min(100, score))}%`;
   $("mark").style.left = `${TOP_QUARTER}%`;
   $("mark").title = `Top 25% of listings starts at ${TOP_QUARTER}`;
-  $("verdict").textContent = score >= STANDOUT
+  $("verdict").textContent = blurry
+    ? "This photo is blurry, so retake it before using it. The appeal model judges composition and subject, not focus, so a blurry photo can still score high."
+    : score >= STANDOUT
     ? "Excellent. Well above most PetFinder listings' first photos."
     : score >= TOP_QUARTER
     ? "Good. Stronger than about 3 in 4 PetFinder listings' first photos."
