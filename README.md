@@ -1,2 +1,92 @@
-# pawboost-petfinder-ai
-Browser-based ML that boosts rescue pet listings and turns them into sponsorships. Kaggle PetFinder.my AI Fur Good hackathon.
+# 🐾 PawBoost
+
+**Browser-based ML that boosts rescue pet listings and turns them into sponsorships.**
+
+Built for the Kaggle [PetFinder.my – AI Fur Good](https://www.kaggle.com/competitions/petfinder-ai-fur-good) hackathon by team **NeuralForge**.
+
+> Status: 🚧 early development (data exploration and baselines). Deadline: Feb 28, 2027.
+
+---
+
+## The problem
+
+Shelters and individual rescuers in Malaysia list thousands of dogs and cats on PetFinder.my, but a plain "Donate Now" button rarely gets people to give. Rescuers also have no time, and no budget, for expensive AI tools.
+
+## What PawBoost does
+
+1. **Listing booster.** A rescuer uploads a pet's photo and description. Models trained on 25k past PetFinder.my listings predict how much attention the listing will get and how fast the pet is likely to be adopted, then suggest concrete fixes: add photos, a better crop, a stronger opening line.
+2. **Sponsor-a-pet cards.** Each improved listing becomes a shareable card with a (simulated) checkout, so supporters can fund food and vet care for a specific animal.
+3. **Near-zero running cost.** The image model is distilled and exported to ONNX and runs **in the visitor's browser**. The site is static, so hosting costs about $0 per 1,000 users.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Offline["Offline (Kaggle notebooks)"]
+        D[(PetFinder.my starter data<br/>Adoption + Pawpularity)] --> T[Train and validate<br/>LightGBM + vision model]
+        T --> X[Distil and export<br/>ONNX models]
+    end
+    subgraph Browser["In the browser (static site)"]
+        U[Rescuer uploads<br/>photo + description] --> M[onnxruntime-web<br/>inference]
+        X --> M
+        M --> S[Score + suggestions]
+        S --> C[Sponsor-a-pet card<br/>simulated checkout]
+    end
+```
+
+## Results
+
+Cross-validated scores (5 folds; adoption models grouped by rescuer so no rescuer appears in both train and validation).
+
+| Task | Model | Metric | Score |
+|---|---|---|---|
+| Adoption speed | Majority class | QWK ↑ | _run notebook 01_ |
+| Adoption speed | LightGBM, tabular | QWK ↑ | _run notebook 01_ |
+| Pawpularity | Predict the mean | RMSE ↓ | _run notebook 01_ |
+| Pawpularity | Ridge on photo flags | RMSE ↓ | _run notebook 01_ |
+
+## Repository layout
+
+```
+├── notebooks/          # Exploration and modelling, numbered in order
+├── src/pawboost/       # Reusable code: data loading, features, metrics
+├── tests/              # Pytest suite (runs on synthetic data, no download needed)
+├── web/                # Static web app (coming in weeks 6-8)
+├── models/             # Exported ONNX models (large checkpoints are git-ignored)
+└── data/               # Kaggle data, git-ignored (not redistributable)
+```
+
+## Quickstart
+
+Requires macOS or Linux, [uv](https://docs.astral.sh/uv/) and a Kaggle account that has joined the competition.
+
+```bash
+git clone https://github.com/kesavanpotti-dharshan/pawboost-petfinder-ai.git
+cd pawboost-petfinder-ai
+uv sync                                   # Python 3.11 + all dependencies
+uv run kaggle competitions download -c petfinder-ai-fur-good -p data/
+unzip -q data/petfinder-ai-fur-good.zip -d data/ && rm data/*.zip
+uv run pytest                             # quick check
+uv run jupyter lab notebooks/
+```
+
+macOS: LightGBM needs OpenMP, so run `brew install libomp` first.
+
+No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny synthetic copy with the same schema; point notebooks at it with `PAWBOOST_DATA_DIR=/tmp/fake-data`.
+
+## Roadmap
+
+- [x] Environment, data download, repo structure
+- [ ] Weeks 1-2: data exploration and baselines (`01_data_exploration`)
+- [ ] Weeks 3-5: adoption model with text features, photo model, ONNX export
+- [ ] Weeks 6-8: web app, sponsor cards, simulated checkout, bot and abuse filtering
+- [ ] Week 9: cost model (hosting + inference per 1,000 users vs funds raised), testing
+- [ ] Week 10: demo video and Kaggle writeup
+
+## Data
+
+Uses the PetFinder.my [Adoption Prediction](https://www.kaggle.com/competitions/petfinder-adoption-prediction) and [Pawpularity](https://www.kaggle.com/competitions/petfinder-pawpularity-score) datasets provided as starter data for the hackathon. Under the competition rules the data is not redistributed here, and nothing in this project scrapes or queries the live PetFinder.my site.
+
+## License
+
+Code: [MIT](LICENSE).

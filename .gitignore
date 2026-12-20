@@ -222,3 +222,11 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 data/
+
+# PawBoost
+models/*
+!models/.gitkeep
+!models/*.onnx
+*.ckpt
+*.pt
+*.pth
