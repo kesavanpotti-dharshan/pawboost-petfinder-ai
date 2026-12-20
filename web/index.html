@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PawBoost · Photo checker</title>
+  <meta name="description" content="Score a pet adoption photo in your browser and get tips to make it more appealing. Your photo never leaves your device.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="./">🐾 PawBoost</a>
+      <nav><a href="https://github.com/kesavanpotti-dharshan/pawboost-petfinder-ai">How it works</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>How appealing is your pet's photo?</h1>
+      <p>Rescuers: upload the photo you plan to use as a listing's first picture. PawBoost scores it from 1 to 100, compares it with real PetFinder listings, and tests simple edits to see which would help.</p>
+      <p class="privacy">🔒 The model runs in your browser. Your photo is never uploaded anywhere.</p>
+    </section>
+
+    <section class="picker" id="picker">
+      <label class="drop" id="drop" for="file">
+        <input type="file" id="file" accept="image/*">
+        <span class="drop-title">Choose a photo or drop it here</span>
+        <span class="drop-sub">JPG, PNG or HEIC from your phone</span>
+      </label>
+    </section>
+    <p class="status" id="status" role="status" aria-live="polite">Loading the photo model (16 MB, once)…</p>
+
+    <section class="result" id="result" hidden>
+      <div class="result-grid">
+        <figure class="preview">
+          <img id="preview" alt="Your photo">
+        </figure>
+        <div class="score-card">
+          <p class="label">Appeal score</p>
+          <p class="score"><span id="score">–</span><span class="of">/100</span></p>
+          <div class="bar" aria-hidden="true"><div class="bar-fill" id="bar"></div><div class="bar-mark" id="mark"></div></div>
+          <p class="verdict" id="verdict"></p>
+          <p class="fine">Predicted from the photo alone by a model trained on 9,912 PetFinder.my photos (cross-validated error ±18.6 points), so treat small differences as noise.</p>
+        </div>
+      </div>
+
+      <h2>Would a simple edit help?</h2>
+      <p class="muted">We scored edited versions of your photo with the same model.</p>
+      <ul class="variants" id="variants"></ul>
+
+      <h2>Quick checks</h2>
+      <ul class="checks" id="checks"></ul>
+
+      <button class="again" id="again" type="button">Check another photo</button>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Built for the Kaggle <a href="https://www.kaggle.com/competitions/petfinder-ai-fur-good">PetFinder.my AI Fur Good</a> hackathon. Open source under the MIT license. Scores are model estimates, not guarantees of faster adoption.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

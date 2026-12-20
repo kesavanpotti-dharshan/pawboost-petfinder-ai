@@ -34,6 +34,10 @@ flowchart LR
     end
 ```
 
+## Live demo
+
+**Photo checker:** <https://kesavanpotti-dharshan.github.io/pawboost-petfinder-ai/> scores a pet photo in your browser (nothing is uploaded) and tests which simple edits would make it more appealing. Source in [`web/`](web/).
+
 ## Results
 
 Cross-validated scores (5 folds; adoption models grouped by rescuer so no rescuer appears in both train and validation).
@@ -98,7 +102,8 @@ No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny 
 - [x] Adoption model with tuned cut-offs, sentiment, metadata and text features (`02_adoption_model`)
 - [x] Photo model and ONNX export (`03_photo_model`)
 - [x] Photo score as an adoption feature (`04_photo_score_adoption`)
-- [ ] Weeks 6-8: web app, sponsor cards, simulated checkout, bot and abuse filtering
+- [x] Web app v1: in-browser photo checker on GitHub Pages (`web/`)
+- [ ] Web app: sponsor cards, simulated checkout, bot and abuse filtering
 - [ ] Week 9: cost model (hosting + inference per 1,000 users vs funds raised), testing
 - [ ] Week 10: demo video and Kaggle writeup
 
