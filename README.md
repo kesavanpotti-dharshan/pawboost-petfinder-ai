@@ -42,10 +42,13 @@ Cross-validated scores (5 folds; adoption models grouped by rescuer so no rescue
 |---|---|---|---|
 | Adoption speed | Majority class | QWK ↑ | 0.000 |
 | Adoption speed | LightGBM, tabular, rounded | QWK ↑ | 0.282 |
+| Adoption speed | + tuned class cut-offs (cross-fitted) | QWK ↑ | 0.380 |
+| Adoption speed | + Google sentiment and photo metadata | QWK ↑ | 0.388 |
+| Adoption speed | + description text (TF-IDF + SVD) | QWK ↑ | **0.392** |
 | Pawpularity | Predict the mean | RMSE ↓ | 20.592 |
 | Pawpularity | Ridge on photo flags | RMSE ↓ | 20.595 |
 
-**What this tells us:** tabular listing features carry real signal for adoption speed (QWK 0.28 vs 0 on rescuers the model has never seen). The 12 hand-labelled photo flags carry none for Pawpularity (Ridge is no better than predicting the mean), so photo advice has to come from a real image model.
+**What this tells us:** tabular listing features carry real signal for adoption speed (QWK 0.28 vs 0 on rescuers the model has never seen), and tuning the class cut-offs is the single biggest gain (+0.10). Sentiment, photo metadata and text add a smaller +0.01 together (see `02_adoption_model`). The 12 hand-labelled photo flags carry none for Pawpularity (Ridge is no better than predicting the mean), so photo advice has to come from a real image model.
 
 ## Repository layout
 
