@@ -27,7 +27,7 @@ jobs:
       - name: Assemble the static site
         run: |
           mkdir -p _site/models
-          cp web/index.html web/app.js web/style.css _site/
+          cp web/index.html web/app.js web/sponsor.html web/sponsor.js web/style.css _site/
           cp models/pawpularity.onnx models/pawpularity_meta.json _site/models/
           ls -la _site _site/models
       - uses: actions/configure-pages@v5
