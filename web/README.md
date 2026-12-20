@@ -23,6 +23,15 @@ A second page turns a pet into a fundraising card:
 - A simple abuse guard allows at most 5 sponsorships per minute per browser. Real bot filtering is on the roadmap.
 - No payment fields exist anywhere on the page, and no money moves.
 
+## Look and feel
+
+- `img/` holds original SVG artwork made for this project (paw logo, favicon, dog, cat and puppy), so there
+  are no image licences to track. Demo pets use the illustrations in place of photos, because the competition's
+  PetFinder photos can't be republished.
+- Small touches: walking paws while the model loads or scores, "Pawsome!" for top-scoring photos, and a shower
+  of paw prints when a card becomes fully funded. Animations are switched off for visitors who set
+  "reduce motion" in their system settings.
+
 ## Run locally
 
 From the repository root:

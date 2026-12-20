@@ -15,6 +15,8 @@ const $ = (id) => document.getElementById(id);
 const status = (msg, isError = false) => {
   $("status").textContent = msg;
   $("status").classList.toggle("error", isError);
+  // Messages that end in an ellipsis mean work is in progress: show the walking paws.
+  $("status").classList.toggle("busy", !isError && msg.endsWith("…"));
 };
 
 let session = null;
@@ -163,7 +165,7 @@ function render(score, variants, checks) {
   $("verdict").textContent = blurry
     ? "This photo is blurry, so retake it before using it. The appeal model judges composition and subject, not focus, so a blurry photo can still score high."
     : score >= STANDOUT
-    ? "Excellent. Well above most PetFinder listings' first photos."
+    ? "Pawsome! Well above most PetFinder listings' first photos."
     : score >= TOP_QUARTER
     ? "Good. Stronger than about 3 in 4 PetFinder listings' first photos."
     : `Below the top-quarter level of PetFinder listings (${TOP_QUARTER.toFixed(0)}). About ${Math.ceil(TOP_QUARTER - score)} more points would get there.`;
@@ -221,7 +223,7 @@ async function handleFile(file) {
   if (!file) return;
   if (!session) { status("The model is still loading. Try again in a moment."); return; }
   try {
-    status("Scoring your photo…");
+    status("Sniffing out the details…");
     const img = await loadImage(file);
     $("preview").src = img.src;
     const variants = makeVariants(img);
