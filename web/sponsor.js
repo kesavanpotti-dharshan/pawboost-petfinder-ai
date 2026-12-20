@@ -259,6 +259,15 @@ $("checkout-form").addEventListener("submit", (e) => {
   setTimeout(() => { $("gallery-title").textContent = "Pets looking for sponsors"; }, 4000);
 });
 
+// Clears demo pledges (not the cards you made), so the funding flow can be shown again.
+$("reset-demo").addEventListener("click", () => {
+  localStorage.removeItem(PLEDGES);
+  localStorage.removeItem("pawboost:recent:v1");
+  renderGallery();
+  $("gallery-title").textContent = "Demo pledges reset.";
+  setTimeout(() => { $("gallery-title").textContent = "Pets looking for sponsors"; }, 3000);
+});
+
 renderGallery();
 setupForm();
 if (location.hash === "#new") $("new").scrollIntoView();

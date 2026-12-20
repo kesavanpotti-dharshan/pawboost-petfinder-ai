@@ -29,6 +29,9 @@ jobs:
           mkdir -p _site/models _site/img
           cp web/index.html web/app.js web/sponsor.html web/sponsor.js web/style.css _site/
           cp web/img/*.svg _site/img/
+          # Stamp the commit into script and style URLs so browsers fetch fresh copies after each deploy.
+          sed -i -E "s/(href=\"style\.css|src=\"app\.js|src=\"sponsor\.js)\"/\1?v=${GITHUB_SHA::7}\"/" _site/*.html
+          grep -n '?v=' _site/*.html
           cp models/pawpularity.onnx models/pawpularity_meta.json _site/models/
           ls -la _site _site/models
       - uses: actions/configure-pages@v5
