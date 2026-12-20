@@ -40,6 +40,10 @@ flowchart LR
 
 **Sponsor cards:** <https://kesavanpotti-dharshan.github.io/pawboost-petfinder-ai/sponsor.html> lets a rescuer turn a checked photo into a card listing what the pet needs (vaccines, vet check, food) with a funding goal, and lets supporters pledge through a **simulated** checkout. No money is taken and no payment details are asked for.
 
+## Operating cost
+
+About **$0 per 1,000 users**: the site is static and the model runs in the visitor's browser, so 1,000 visitors use about 3.3 GB of free hosting (GitHub Pages' free tier covers about 30,000 a month). The main cost is card fees on donations (Stripe Malaysia, 3% + RM 1). At an assumed 2% of supporters giving RM 25, 1,000 visitors raise RM 400, of which RM 372 reaches rescuers. Full model, assumptions and sensitivity table: [`docs/cost_model.md`](docs/cost_model.md).
+
 ## Results
 
 Cross-validated scores (5 folds; adoption models grouped by rescuer so no rescuer appears in both train and validation).
@@ -107,7 +111,8 @@ No data yet? `uv run python -m pawboost.synthetic /tmp/fake-data` writes a tiny 
 - [x] Web app v1: in-browser photo checker on GitHub Pages (`web/`)
 - [x] Web app: sponsor cards with simulated checkout (`web/sponsor.html`)
 - [ ] Bot and abuse filtering beyond the demo rate limit
-- [ ] Week 9: cost model (hosting + inference per 1,000 users vs funds raised), testing
+- [x] Cost model: hosting + inference per 1,000 users vs funds raised ([`docs/cost_model.md`](docs/cost_model.md))
+- [ ] Testing and polish
 - [ ] Week 10: demo video and Kaggle writeup
 
 ## Data
